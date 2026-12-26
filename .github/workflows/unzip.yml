@@ -1,0 +1,23 @@
+name: unzip
+on: push
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and unzip
+        run: |
+          cat v3-hd.zip.part-* > v3-hd.zip
+          unzip -o v3-hd.zip
+          unzip -o v3-720.zip
+          rm -f v3-hd.zip v3-720.zip v3-hd.zip.part-*
+          rm -rf .github/workflows/unzip.yml
+      - name: Commit videos
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Add v3 videos" || echo "nothing to commit"
+          git push
